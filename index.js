@@ -1251,7 +1251,8 @@ exports.hook_queue = function (next, connection) {
 
             targets,
 
-            interface: 'forwarder'
+            interface: 'forwarder',
+            runPlugins: true
         };
 
         if (user) {
@@ -1262,7 +1263,7 @@ exports.hook_queue = function (next, connection) {
             const message = plugin.maildrop.push(mail, async (err, envelope) => {
                 if (err || !envelope) {
                     if (err) {
-                        err.code = err.code || 'ERRCOMPOSE';
+                        err.code = err.code || (err.name === 'SMTPReject' ? 'MessageRejected' : 'ERRCOMPOSE');
                         sendLogEntry({
                             short_message: '[Failed forward] ' + queueId,
                             _stack: err.stack,
@@ -1272,9 +1273,6 @@ exports.hook_queue = function (next, connection) {
                             _failure: 'yes',
                             _err_code: err.code
                         });
-                    }
-                    if (err?.code === 'ForwardSpamCheckUnavailable' && !users.size) {
-                        return reject(err);
                     }
                     return resolve(false);
                 }

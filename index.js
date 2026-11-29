@@ -148,22 +148,18 @@ exports.open_database = function (next, server) {
                 loggelf: message => plugin.loggelf(message)
             });
 
-            if (plugin.cfg.plugins && plugin.cfg.plugins.pluginsPath && plugin.cfg.plugins.conf) {
-                const config = plugin.cfg;
-                config.log = plugin.cfg.gelf; // plugins handler expects gelf as the `log` config option
-
-                plugins.init({ context: 'receiver', config });
-                plugins.handler.load(() => {
-                    plugins.handler.runHooks('init', [], () => {});
-                });
-            }
-
             plugin.bimiHandler = BimiHandler.create({
                 database: db.database,
                 loggelf: message => plugin.loggelf(message)
             });
 
-            done();
+            if (!plugin.cfg.plugins?.conf) {
+                return done();
+            }
+
+            const config = { ...plugin.cfg, log: plugin.cfg.gelf };
+            plugins.init({ context: 'receiver', config });
+            plugins.handler.load(() => plugins.handler.runHooks('init', [], done));
         });
     };
 
@@ -1251,6 +1247,7 @@ exports.hook_queue = function (next, connection) {
 
             from: txn.notes.sender,
             to: [],
+            origin: remoteIp,
 
             targets,
 
@@ -1262,37 +1259,37 @@ exports.hook_queue = function (next, connection) {
         }
 
         return new Promise((resolve, reject) => {
-            let returnInfo;
-
-            const message = plugin.maildrop.push(mail, async (err, ...args) => {
-                if (err || !args[0]) {
+            const message = plugin.maildrop.push(mail, async (err, envelope) => {
+                if (err || !envelope) {
                     if (err) {
                         err.code = err.code || 'ERRCOMPOSE';
                         sendLogEntry({
                             short_message: '[Failed forward] ' + queueId,
                             _stack: err.stack,
 
-                            _failure_msg: 'failed to store message',
+                            _failure_msg: err.message,
                             _mail_action: 'forward',
                             _failure: 'yes',
                             _err_code: err.code
                         });
                     }
-                    returnInfo = [err, ...args];
-                    return;
+                    if (err?.code === 'ForwardSpamCheckUnavailable' && !users.size) {
+                        return reject(err);
+                    }
+                    return resolve(false);
                 }
 
                 sendLogEntry({
                     short_message: '[Queued forward] ' + queueId,
                     _mail_action: 'forward',
-                    _target_queue_id: args[0].id,
+                    _target_queue_id: envelope.id,
                     _target_address: targets.map(target => ((target && target.value) || target).toString().replace(/\?.*$/, '')).join('\n')
                 });
 
                 plugin.loggelf({
-                    _queue_id: args[0].id,
+                    _queue_id: envelope.id,
 
-                    short_message: '[QUEUED] ' + args[0].id,
+                    short_message: '[QUEUED] ' + envelope.id,
 
                     _parent_queue_id: queueId,
                     _from: txn.notes.sender,
@@ -1305,7 +1302,7 @@ exports.hook_queue = function (next, connection) {
                     _interface: 'mx'
                 });
 
-                connection.loginfo(plugin, 'QUEUED FORWARD queue-id=' + args[0].id);
+                connection.loginfo(plugin, 'QUEUED FORWARD queue-id=' + envelope.id);
 
                 try {
                     if (txn.notes.targets && txn.notes.targets.forwardCounters) {
@@ -1314,7 +1311,7 @@ exports.hook_queue = function (next, connection) {
                 } catch (err) {
                     connection.logerror(plugin, err.message);
                 }
-                returnInfo = [err, args && args[0] && args[0].id];
+                resolve(true);
             });
 
             if (message) {
@@ -1331,8 +1328,6 @@ exports.hook_queue = function (next, connection) {
                     txn.notes.rejectCode = 'ERRQ04';
                     return reject(new Error('Failed to queue message [ERRQ04]'));
                 });
-
-                message.once('end', () => resolve(returnInfo || true));
 
                 // pipe the message to the collector object to gather message chunks for further processing
                 txn.message_stream.pipe(collector).pipe(message);

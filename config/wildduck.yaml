@@ -75,6 +75,17 @@ gelf:
         graylogHostname: '127.0.0.1'
         connection: 'lan'
 
+# Optional WildDuck plugins loaded by the Haraka worker.
+plugins:
+    conf:
+        core/rspamd:
+            enabled: false # use true to require a verdict for forwarded copies
+            url: 'http://127.0.0.1:11333/check'
+            interfaces: ['forwarder']
+            ignoreOrigins: []
+            maxSize: 0
+            ip: true
+
 rspamd:
     # do not process forwarding addresses for messages with the following spam score
     forwardSkip: 10

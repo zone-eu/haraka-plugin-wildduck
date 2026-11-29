@@ -32,6 +32,8 @@ This is the only delivery plugin you need to use Haraka with WildDuck. Make sure
 
 For antispam, WildDuck supports [Haraka's Rspamd plugin](https://www.npmjs.com/package/haraka-plugin-rspamd). WildDuck uses Rspamd output to route messages marked as spam to the Junk mailbox.
 
+To scan forwarded copies, set `plugins.conf['core/rspamd'].enabled` to `true` in `wildduck.yaml`, keep `forwarder` in its interface list, and set its URL to an Rspamd worker reachable from Haraka. The bundled WildDuck dependency must include forwarding spam checks. The outbound verdict applies to the forwarded copy independently of the recipient's mailbox spam setting.
+
 This plugin includes SPF, DKIM, ARC, DMARC, and BIMI processing. You should not enable overlapping Haraka auth plugins such as `spf` or `dkim_verify`.
 
 ## License

@@ -1,6 +1,6 @@
 {
     "name": "haraka-plugin-wildduck",
-    "version": "6.0.4",
+    "version": "6.0.4-hotfix2",
     "description": "Haraka plugin for processing incoming messages for the WildDuck IMAP server",
     "main": "index.js",
     "scripts": {
@@ -39,7 +39,7 @@
         "npm-check-updates": "22.2.3"
     },
     "dependencies": {
-        "@zone-eu/wildduck": "1.50.2",
+        "@zone-eu/wildduck": "1.50.2-hotfix2",
         "gelf": "2.0.1",
         "haraka-dsn": "1.2.1",
         "ioredis": "5.11.1",

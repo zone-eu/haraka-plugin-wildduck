@@ -1468,6 +1468,7 @@ exports.hook_queue = function (next, connection) {
                     chunks: collector.chunks,
                     chunklen: collector.chunklen,
                     disableAutoreply: !allowAutoreply.has(userData._id.toString()),
+                    forwardSkip: plugin.rspamd.forwardSkip,
                     verificationResults,
                     meta: {
                         transactionId: queueId,

@@ -1,5 +1,13 @@
 # Changelog
 
+## [6.1.7](https://github.com/zone-eu/haraka-plugin-wildduck/compare/v6.1.6...v6.1.7) (2026-12-07)
+
+
+### Bug Fixes
+
+* bump deps and wd ([#186](https://github.com/zone-eu/haraka-plugin-wildduck/issues/186)) ([12a2443](https://github.com/zone-eu/haraka-plugin-wildduck/commit/12a2443d8bb029f5cb8be6a52de769316cb55ac1))
+* update dockerfile ([#188](https://github.com/zone-eu/haraka-plugin-wildduck/issues/188)) ([1a1754e](https://github.com/zone-eu/haraka-plugin-wildduck/commit/1a1754ee0ef2c0f728c63fa07d7d07d888e4ada0))
+
 ## [6.1.6](https://github.com/zone-eu/haraka-plugin-wildduck/compare/v6.1.5...v6.1.6) (2026-10-28)
 
 

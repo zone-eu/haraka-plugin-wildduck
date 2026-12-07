@@ -1,10 +1,13 @@
 FROM node:lts-alpine as builder
 
-RUN apk add --no-cache git python3 py3-pip make g++
+RUN apk add --no-cache python3 py3-pip make g++
 
 WORKDIR /app
 
-RUN git clone -b v3.3.2 https://github.com/haraka/Haraka.git ./
+ARG HARAKA_VERSION=latest
+RUN haraka_archive="$(npm pack --quiet "haraka@${HARAKA_VERSION}")" \
+    && tar -xzf "$haraka_archive" --strip-components=1 \
+    && rm "$haraka_archive"
 RUN npm install --production
 
 ARG PLUGIN_VERSION=latest

@@ -32,24 +32,24 @@
         "@haraka/eslint-config": "2.0.3",
         "eslint": "9.25.1",
         "eslint-config-nodemailer": "1.2.0",
-        "eslint-config-prettier": "10.1.8",
+        "eslint-config-prettier": "10.1.9",
         "grunt": "1.6.3",
         "grunt-cli": "1.5.0",
         "grunt-eslint": "24.3.0",
         "npm-check-updates": "23.1.1"
     },
     "dependencies": {
-        "@zone-eu/wildduck": "1.55.2",
+        "@zone-eu/wildduck": "1.55.3",
         "gelf": "2.0.1",
         "haraka-dsn": "1.2.1",
-        "ioredis": "5.11.1",
-        "libmime": "5.6.3",
-        "mailauth": "8.0.4",
+        "ioredis": "6.1.1",
+        "libmime": "5.6.5",
+        "mailauth": "8.2.0",
         "mongodb": "4.17.0",
-        "nodemailer": "10.2.1",
+        "nodemailer": "10.6.4",
         "punycode.js": "2.3.1",
         "srs.js": "0.1.0"
-    },
+    }, 
     "overrides": {
         "@zone-eu/types": "0.1.6"
     }

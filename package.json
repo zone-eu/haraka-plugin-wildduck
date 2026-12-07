@@ -1,6 +1,6 @@
 {
     "name": "haraka-plugin-wildduck",
-    "version": "6.0.4-hotfix2",
+    "version": "6.1.6",
     "description": "Haraka plugin for processing incoming messages for the WildDuck IMAP server",
     "main": "index.js",
     "scripts": {
@@ -49,7 +49,8 @@
         "nodemailer": "10.6.4",
         "punycode.js": "2.3.1",
         "srs.js": "0.1.0"
-    }, "overrides": {
+    }, 
+    "overrides": {
         "@zone-eu/types": "0.1.6"
     }
 }

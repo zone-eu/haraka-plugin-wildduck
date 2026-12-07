@@ -149,7 +149,8 @@ exports.open_database = function (next, server) {
         message._interface = message._interface || 'mx';
 
         Object.keys(message).forEach(key => {
-            if (!message[key]) {
+            const value = message[key];
+            if (!value && !(key === '_spam_score' && value === 0)) {
                 delete message[key];
             }
         });
@@ -1258,6 +1259,7 @@ exports.hook_queue = function (next, connection) {
                 short_message: '[Skip forward] ' + queueId,
                 _mail_action: 'forward',
                 _forward_skipped: 'yes',
+                _forward_skip_reason: 'forwardSkip',
                 _spam_score: rspamd ? rspamd.score : '',
                 _spam_action: rspamd ? rspamd.action : '',
                 _spam_allowed: plugin.rspamd.forwardSkip
@@ -1513,6 +1515,7 @@ exports.hook_queue = function (next, connection) {
                     chunks: collector.chunks,
                     chunklen: collector.chunklen,
                     disableAutoreply: !allowAutoreply.has(userData._id.toString()),
+                    forwardSkip: plugin.rspamd.forwardSkip,
                     verificationResults,
                     meta: {
                         transactionId: queueId,

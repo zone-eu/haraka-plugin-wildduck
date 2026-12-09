@@ -49,10 +49,7 @@ const initializeSmime = plugin => {
     let pkcs1v15Available = false;
     try {
         const { publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
-        const probeCiphertext = crypto.publicEncrypt(
-            { key: publicKey, padding: crypto.constants.RSA_PKCS1_PADDING },
-            Buffer.from('smime-probe')
-        );
+        const probeCiphertext = crypto.publicEncrypt({ key: publicKey, padding: crypto.constants.RSA_PKCS1_PADDING }, Buffer.from('smime-probe'));
         pkcs1v15Available = !!(probeCiphertext && probeCiphertext.length);
     } catch {
         // OpenSSL can disable RSA PKCS#1 v1.5 encryption.
@@ -149,8 +146,7 @@ exports.open_database = function (next, server) {
         message._interface = message._interface || 'mx';
 
         Object.keys(message).forEach(key => {
-            const value = message[key];
-            if (!value && !(key === '_spam_score' && value === 0)) {
+            if (!message[key]) {
                 delete message[key];
             }
         });

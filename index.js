@@ -49,10 +49,7 @@ const initializeSmime = plugin => {
     let pkcs1v15Available = false;
     try {
         const { publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
-        const probeCiphertext = crypto.publicEncrypt(
-            { key: publicKey, padding: crypto.constants.RSA_PKCS1_PADDING },
-            Buffer.from('smime-probe')
-        );
+        const probeCiphertext = crypto.publicEncrypt({ key: publicKey, padding: crypto.constants.RSA_PKCS1_PADDING }, Buffer.from('smime-probe'));
         pkcs1v15Available = !!(probeCiphertext && probeCiphertext.length);
     } catch {
         // OpenSSL can disable RSA PKCS#1 v1.5 encryption.
@@ -1258,6 +1255,7 @@ exports.hook_queue = function (next, connection) {
                 short_message: '[Skip forward] ' + queueId,
                 _mail_action: 'forward',
                 _forward_skipped: 'yes',
+                _forward_skip_reason: 'forwardSkip',
                 _spam_score: rspamd ? rspamd.score : '',
                 _spam_action: rspamd ? rspamd.action : '',
                 _spam_allowed: plugin.rspamd.forwardSkip
@@ -1513,6 +1511,7 @@ exports.hook_queue = function (next, connection) {
                     chunks: collector.chunks,
                     chunklen: collector.chunklen,
                     disableAutoreply: !allowAutoreply.has(userData._id.toString()),
+                    forwardSkip: plugin.rspamd.forwardSkip,
                     verificationResults,
                     meta: {
                         transactionId: queueId,

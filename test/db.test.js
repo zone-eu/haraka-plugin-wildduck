@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const Redis = require('ioredis');
-const { MongoClient } = require('mongodb');
+const { MongoClient, MongoParseError } = require('mongodb');
 const db = require('../lib/db');
 
 async function connectAndCaptureUris(t, mongo) {
@@ -77,8 +77,13 @@ for (const [description, url, expected] of uriCases) {
 }
 
 test('leaves similarly named unsupported options for MongoDB to reject', async t => {
+    t.mock.method(MongoClient, 'connect', async url => {
+        assert.equal(url, 'mongodb://localhost/wildduck?keepAliveExtra=true');
+        return new MongoClient(url);
+    });
+
     await assert.rejects(
-        connectAndCaptureUris(t, { url: 'mongodb://localhost/wildduck?keepAlive=true&keepAliveExtra=true' }),
-        { name: 'MongoParseError', message: /keepaliveextra is not supported/i }
+        db.connect({ mongo: { url: 'mongodb://localhost/wildduck?keepAlive=true&keepAliveExtra=true' } }),
+        MongoParseError
     );
 });

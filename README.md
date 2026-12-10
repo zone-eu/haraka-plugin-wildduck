@@ -8,6 +8,8 @@ This plugin:
 
 ## Install
 
+Requires Node.js 22.19.0 or later and MongoDB Server 4.4 or later.
+
 ```sh
 cd /path/to/local/haraka
 npm install haraka-plugin-wildduck

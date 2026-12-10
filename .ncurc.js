@@ -1,7 +1,7 @@
 module.exports = {
     upgrade: true,
     reject: [
-        // mongodb 5.x driver does not support callbacks, only promises
+        // Keep the MongoDB driver version aligned with WildDuck.
         'mongodb',
 
         // some api changes, need to address in the future

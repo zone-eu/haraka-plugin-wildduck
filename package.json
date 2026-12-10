@@ -7,8 +7,8 @@
         "node": ">=22.19.0"
     },
     "scripts": {
-        "lint": "npx eslint *.js lib",
-        "lint:fix": "npx eslint *.js lib --fix",
+        "lint": "npx eslint *.js lib test",
+        "lint:fix": "npx eslint *.js lib test --fix",
         "test": "grunt && node --test",
         "update": "rm -rf node_modules package-lock.json && ncu -u && npm install"
     },

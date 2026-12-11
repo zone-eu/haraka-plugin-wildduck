@@ -43,7 +43,7 @@
     },
     "dependencies": {
         "@zone-eu/types": "0.1.8",
-        "@zone-eu/wildduck": "1.56.0",
+        "@zone-eu/wildduck": "1.56.1",
         "gelf": "2.0.1",
         "haraka-dsn": "1.2.1",
         "ioredis": "6.1.1",

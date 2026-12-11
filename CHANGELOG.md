@@ -1,5 +1,17 @@
 # Changelog
 
+## [6.2.0](https://github.com/zone-eu/haraka-plugin-wildduck/compare/v6.1.7...v6.2.0) (2026-12-11)
+
+
+### Features
+
+* bump deps, migrate to mongodb client v7, bump wd to 1.56.1 ([#190](https://github.com/zone-eu/haraka-plugin-wildduck/issues/190)) ([84052db](https://github.com/zone-eu/haraka-plugin-wildduck/commit/84052db9298a29b4435b6e22efc8d16b995c2255))
+
+
+### Bug Fixes
+
+* ZMS-141: Pass forwardskip score to WD ([#185](https://github.com/zone-eu/haraka-plugin-wildduck/issues/185)) ([d1c0fb7](https://github.com/zone-eu/haraka-plugin-wildduck/commit/d1c0fb778296c661aa023ebcf65769e596e637d6))
+
 ## [6.1.7](https://github.com/zone-eu/haraka-plugin-wildduck/compare/v6.1.6...v6.1.7) (2026-12-07)
 
 

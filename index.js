@@ -101,7 +101,7 @@ exports.load_wildduck_cfg = function () {
     );
 };
 
-exports.open_database = function (next, server) {
+exports.open_database = function (next) {
     const plugin = this;
 
     plugin.srsRewriter = new SRS({
@@ -155,10 +155,7 @@ exports.open_database = function (next, server) {
     };
 
     const createConnection = done => {
-        db.connect(server.notes.redis, plugin.cfg, (err, db) => {
-            if (err) {
-                return done(err);
-            }
+        db.connect(plugin.cfg).then(db => {
             plugin.db = db;
             plugin.ttlcounter = counters(db.redis).ttlcounter;
             plugin.ttlcounterAsync = promisify(plugin.ttlcounter);
@@ -203,7 +200,7 @@ exports.open_database = function (next, server) {
             });
 
             done();
-        });
+        }, done);
     };
 
     let returned = false;
@@ -1038,36 +1035,40 @@ exports.real_rcpt_handler = function (next, connection, params) {
         // Domain cache is enabled
         const addressDomain = address.split('@')[1];
 
-        plugin.db.users.collection('domaincache').findOne({ domain: addressDomain }, { projection: { _id: 1 } }, (err, data) => {
-            if (err) {
-                resolution = {
-                    _stack: err.stack,
-                    _api: 'getDomaincache',
-                    _db_query: 'domain:' + addressDomain,
+        plugin.db.users
+            .collection('domaincache')
+            .findOne({ domain: addressDomain }, { projection: { _id: 1 } })
+            .then(
+                data => {
+                    if (!data) {
+                        resolution = {
+                            _api: 'getDomaincache',
+                            _db_query: 'domain:' + addressDomain,
 
-                    _failure_msg: 'failed to resolve domain in domain cache',
-                    _failure: 'yes',
-                    _err_code: err.code
-                };
-                err.code = err.code || 'GetDomainCache';
-                return hookDone(err);
-            }
+                            _error: 'domain not found in domain cache',
+                            _failure: 'yes'
+                        };
 
-            if (!data) {
-                resolution = {
-                    _api: 'getDomaincache',
-                    _db_query: 'domain:' + addressDomain,
+                        // domain not found
+                        return hookDone(DENY, DSN.addr_bad_dest_mbox());
+                    }
 
-                    _error: 'domain not found in domain cache',
-                    _failure: 'yes'
-                };
+                    return resolveAddress();
+                },
+                err => {
+                    resolution = {
+                        _stack: err.stack,
+                        _api: 'getDomaincache',
+                        _db_query: 'domain:' + addressDomain,
 
-                // domain not found
-                return hookDone(DENY, DSN.addr_bad_dest_mbox());
-            }
-
-            return resolveAddress();
-        });
+                        _failure_msg: 'failed to resolve domain in domain cache',
+                        _failure: 'yes',
+                        _err_code: err.code
+                    };
+                    err.code = err.code || 'GetDomainCache';
+                    return hookDone(err);
+                }
+            );
     } else {
         resolveAddress();
     }

@@ -102,6 +102,12 @@ limits:
     rcptIp: 100 # allowed messages for the same recipient from same IP during window size
     rcptWindowSize: 60 # 1 minute
     rcpt: 60 # allowed messages for the same recipient during window size
+    headers:
+        # Per-field byte limits. Values include whitespace and exclude line breaks.
+        name: 1024
+        subject: 4096
+        extended: 65536 # To, Cc, and References
+        value: 32768 # all other header values
 
 gelf:
     enabled: false

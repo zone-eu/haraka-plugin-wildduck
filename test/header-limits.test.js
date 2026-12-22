@@ -19,7 +19,16 @@ function checkHeaders(headers, limits) {
     };
     const connection = { transaction, auth_results() {}, logerror() {} };
     return new Promise(resolve => {
-        dataPost.call({ cfg: { limits }, loggelf() {} }, (...result) => resolve(result), connection);
+        dataPost.call(
+            { cfg: { limits }, loggelf() {} },
+            (...result) => {
+                if (result.length) {
+                    assert.equal(transaction.notes.rejectCode, 'HEADER_TOO_LARGE');
+                }
+                resolve(result);
+            },
+            connection
+        );
     });
 }
 

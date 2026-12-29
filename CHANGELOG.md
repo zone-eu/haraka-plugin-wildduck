@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.2.1](https://github.com/zone-eu/haraka-plugin-wildduck/compare/v6.2.0...v6.2.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* ZMS-148: On inbound check header sizes ([#191](https://github.com/zone-eu/haraka-plugin-wildduck/issues/191)) ([d6bf6c9](https://github.com/zone-eu/haraka-plugin-wildduck/commit/d6bf6c9dca9d18a307c9f9dc0b551117a1a63342))
+
 ## [6.2.0](https://github.com/zone-eu/haraka-plugin-wildduck/compare/v6.1.7...v6.2.0) (2026-12-11)
 
 
